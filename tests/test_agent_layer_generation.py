@@ -109,11 +109,11 @@ def render(project_type: str = "software/python", existing: dict[str, bytes] | N
     command.extend((str(template), str(destination)))
     subprocess.run(command, check=True, capture_output=True, text=True)
     if pack_ref:
-        pin_pack(destination, str(pack_ref), str(answers.get("engineering_capability_source", "kzarzycki/agent-skills/engineering")))
+        pin_pack(destination, str(pack_ref), str(answers.get("engineering_capability_source", "jakubigla/agent-skills/engineering")))
     return destination
 
 
-def pin_pack(project: Path, ref: str, source: str = "kzarzycki/agent-skills/engineering") -> None:
+def pin_pack(project: Path, ref: str, source: str = "jakubigla/agent-skills/engineering") -> None:
     """Pin the ref-less pack line in apm.yml, as a project's owner (or the setup step) does."""
     manifest = project / "apm.yml"
     text = manifest.read_text()
@@ -457,7 +457,7 @@ class AgentLayerGenerationTest(unittest.TestCase):
         apm = (project / "apm.yml").read_text()
         self.assertIn("- claude", apm)
         self.assertIn("- codex", apm)
-        self.assertEqual(["kzarzycki/agent-skills/engineering"], yaml.safe_load(apm)["dependencies"]["apm"])
+        self.assertEqual(["jakubigla/agent-skills/engineering"], yaml.safe_load(apm)["dependencies"]["apm"])
         self.assertIn("mcp: []", apm)
 
         mise = mise_config(project)
@@ -503,7 +503,7 @@ class AgentLayerGenerationTest(unittest.TestCase):
 
         manifest = (project / "apm.yml").read_text()
         answers = (project / ".copier-answers.yml").read_text()
-        self.assertEqual(1, manifest.count("- kzarzycki/agent-skills/engineering"))
+        self.assertEqual(1, manifest.count("- jakubigla/agent-skills/engineering"))
         self.assertNotIn("ref:", manifest)  # the project's, from its first pin
         self.assertIn("include_engineering_workflow: true", answers)
         self.assertNotIn("engineering_capability_source", answers)
@@ -2299,7 +2299,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
     def test_a_generated_apm_yml_names_the_pack_with_no_ref_and_renovate_only_extends_the_preset(self) -> None:
         project = render(include_mise=True, include_agent_layer=True)
         manifest = (project / "apm.yml").read_text()
-        self.assertEqual(["kzarzycki/agent-skills/engineering"], yaml.safe_load(manifest)["dependencies"]["apm"])
+        self.assertEqual(["jakubigla/agent-skills/engineering"], yaml.safe_load(manifest)["dependencies"]["apm"])
         self.assertNotIn("ref:", manifest)
         self.assertNotIn("engineering_capability_ref", (project / ".copier-answers.yml").read_text())
         renovate = (project / "renovate.json").read_text()
@@ -2327,7 +2327,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
         update_project(project)
 
         manifest = (project / "apm.yml").read_text()
-        self.assertEqual([{"git": "kzarzycki/agent-skills/engineering", "ref": "engineering-v0.35.12"}],
+        self.assertEqual([{"git": "jakubigla/agent-skills/engineering", "ref": "engineering-v0.35.12"}],
                          yaml.safe_load(manifest)["dependencies"]["apm"])
         self.assertIn("(a template change)", manifest)
         config = json.loads(renovate.read_text())
@@ -2345,7 +2345,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
         })
         project = scratch / "project"
         generate_project(before, project)
-        self.assertEqual([{"git": "kzarzycki/agent-skills/engineering", "ref": "engineering-v0.35.10"}],
+        self.assertEqual([{"git": "jakubigla/agent-skills/engineering", "ref": "engineering-v0.35.10"}],
                          yaml.safe_load((project / "apm.yml").read_text())["dependencies"]["apm"])
         # Renovate has moved it since, and the project added a key of its own.
         manifest = project / "apm.yml"
@@ -2361,7 +2361,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
         update_project(project)
 
         text = manifest.read_text()
-        self.assertEqual([{"git": "kzarzycki/agent-skills/engineering", "ref": "engineering-v0.35.12"}],
+        self.assertEqual([{"git": "jakubigla/agent-skills/engineering", "ref": "engineering-v0.35.12"}],
                          yaml.safe_load(text)["dependencies"]["apm"])
         self.assertIn("# project note", text)
         self.assertNotIn("<<<<<<<", text)
@@ -2384,7 +2384,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
 
     def run_first_pin(self, project: Path, scratch: Path, remote: str) -> subprocess.CompletedProcess:
         config = scratch / "gitconfig"
-        config.write_text(f'[url "{remote}"]\n  insteadOf = https://github.com/kzarzycki/agent-skills\n')
+        config.write_text(f'[url "{remote}"]\n  insteadOf = https://github.com/jakubigla/agent-skills\n')
         env = {**os.environ, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1"}
         return subprocess.run(["bash", str(ROOT / "_pack_pin.sh"), "first"], cwd=project, env=env, capture_output=True, text=True)
 
@@ -2396,7 +2396,7 @@ class PackVersionOwnershipTest(unittest.TestCase):
         result = self.run_first_pin(project, scratch, f"file://{remote}")
 
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual([{"git": "kzarzycki/agent-skills/engineering", "ref": "engineering-v0.10.0"}],
+        self.assertEqual([{"git": "jakubigla/agent-skills/engineering", "ref": "engineering-v0.10.0"}],
                          yaml.safe_load((project / "apm.yml").read_text())["dependencies"]["apm"])
         # A later release is the project's (Renovate's) to take: a second run leaves the pin where it is.
         subprocess.run(["git", "tag", "engineering-v0.12.0"], cwd=remote, check=True)

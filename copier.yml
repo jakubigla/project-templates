@@ -161,7 +161,7 @@ year:
 engineering_capability_source:
   type: str
   when: false
-  default: "kzarzycki/agent-skills/engineering"
+  default: "jakubigla/agent-skills/engineering"
 
 _exclude:
   - "*.pyc"
@@ -200,9 +200,9 @@ _skip_if_exists:
 _migrations:
   - version: "0.14.3"  # above the newest release a project can come from (v0.14.2)
     before:
-      - "bash '{{ _copier_conf.src_path }}/_pack_pin.sh' strip kzarzycki/agent-skills/engineering"
+      - "bash '{{ _copier_conf.src_path }}/_pack_pin.sh' strip jakubigla/agent-skills/engineering"
     after:
-      - "bash '{{ _copier_conf.src_path }}/_pack_pin.sh' restore kzarzycki/agent-skills/engineering"
+      - "bash '{{ _copier_conf.src_path }}/_pack_pin.sh' restore jakubigla/agent-skills/engineering"
 
 _tasks:
   - "bash '{{ _copier_conf.src_path }}/_post_gen.sh' '{{ project_type }}' '{{ language | default('', true) }}' '{{ _copier_operation }}'"

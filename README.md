@@ -1,5 +1,10 @@
 # project-templates
 
+> **Fork.** This is `jakubigla/project-templates`, kept as `kzarzycki/project-templates` plus one change: the
+> engineering pack comes from the `jakubigla/agent-skills` fork (`engineering_capability_source` in `copier.yml`,
+> its update migration, and the CI and test checks that name it). Tags are `v<upstream next>+jakubigla.<n>`, so they
+> sort above the upstream release they follow and copier runs that release's migrations.
+
 One Copier template that scaffolds a new repository of **any kind** — software,
 data, docs, or AI — on one shared engineering base: git, pinned pre-commit hooks
 (incl. secret scanning + actionlint/zizmor), CI, conventions, `CLAUDE.md`, and a
